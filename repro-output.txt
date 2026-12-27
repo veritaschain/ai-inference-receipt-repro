@@ -1,0 +1,60 @@
+producer: wrote honest.log, honest-receipt.json, keyset.json, disclosure.json
+
+=== V1 draft Section 5.5 v2 log vector ===
+positions: 8
+CHAIN in file: f4ce37fdf9cbcb300331d0c8e04cca6586276e0365156d009f6d89ef342c8a6c
+recomputed:    f4ce37fdf9cbcb300331d0c8e04cca6586276e0365156d009f6d89ef342c8a6c
+V1 CHAIN matches published value: PASS
+
+=== V2 draft Section 7.7 r6-draft example receipt ===
+signing payload digest: bcfaa631b17d59ec4cc700e8486d398ed9f352ffd0ea37e7ef98e08a69be87b6
+V2 digest matches Appendix D.1: PASS
+V2 L1 with the published test key: PASS
+
+=== V3 draft Appendix D.2 disclosure vector ===
+signing payload digest: 27712f6d34d6604167096e95cd4345a4bcb10dff3644f5f5743429d3e2dc78f6
+V3 digest matches Appendix D.1: PASS
+checked: ['prompt_hash', 'output_token_hash', 'output_text_hash']
+V3 disclosure commitments recompute: PASS
+note: the disclosure receipt's public key is not printed in the draft, so its L1 is not checked here
+
+=== S1 normal (local artefacts) ===
+S1 L1: PASS
+positions: 9
+S1 chain check (Section 10.2): PASS
+S1 level without transparency check: chain check (Section 10.2) only -- NOT an L2 pass (L2 pass: False)
+checked: ['prompt_hash', 'output_token_hash', 'output_text_hash']
+S1 disclosure: PASS
+S1 log-to-log vs itself: MATCH (exact)
+
+=== S2 receipt tampered after signing ===
+S2 L1 (expected FAIL): FAIL -- signature does not verify
+
+=== S3a log line tampered, CHAIN line stale ===
+S3a chain check (expected FAIL): FAIL -- CHAIN mismatch (log CHAIN line != recomputed chain)
+
+=== S3b log line tampered, CHAIN recomputed by operator ===
+S3b chain check (expected FAIL): FAIL -- log_chain mismatch (receipt log_chain != log CHAIN)
+
+=== S4 one position dropped ===
+positions: 8
+S4 chain check (expected FAIL on count): FAIL -- positions 8 != prompt+output 9
+
+=== S5 strict Ed25519 (Section 7.5.1) ===
+S5a L1 with S+L signature (expected FAIL): FAIL -- E_STRICT_S
+S5b L1 with small-order identity key, zero signature (expected FAIL): FAIL -- E_STRICT_SMALL_ORDER
+
+=== S6 transparency gate (Section 10.8) ===
+no registration checked: chain check (Section 10.2) only -- NOT an L2 pass (L2 pass: False)
+mock registration checked: L2 (L2 pass: True)
+
+=== S7 null optional field, validly signed (Section 4.1) ===
+S7 L1 (expected FAIL despite valid signature): FAIL -- null optional field output_text_hash (Section 4.1)
+
+=== S8 disclosure negatives ===
+S8a disclosure with wrong messages (expected FAIL): FAIL -- prompt_hash does not match
+S8b hash_only disclosure without salt (expected FAIL): FAIL -- hash_only disclosure needs the salt
+
+=== S9 log-to-log comparison (Section 10.5) ===
+S9a subset comparison: MATCH (subset) (5 shared positions agree)
+S9b diverged comparison: MISMATCH (first divergence at (0, 3): h differ)
